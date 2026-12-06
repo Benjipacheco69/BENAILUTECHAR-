@@ -27,10 +27,10 @@ El modelo corresponde al script SQL que acompaña al backend. El script crea las
 |---|---|---|
 | IdDatoFacial | INT IDENTITY | Clave primaria |
 | IdTrabajador | INT | Obligatorio, único y FK a Trabajadores |
-| PlantillaFacial | VARBINARY(MAX) | Admite NULL; reserva para futura plantilla |
+| PlantillaFacial | VARBINARY(MAX) | Admite NULL; reserva para futura plantilla facial |
 | FechaRegistro | DATETIME2 | Por defecto GETDATE() |
 
-La tabla está creada en el esquema, pero el código actual no implementa enrolamiento, comparación o gestión de plantillas faciales. No almacenar datos biométricos reales hasta definir los controles de privacidad y seguridad.
+La tabla está creada en el esquema, pero el código actual no implementa enrolamiento, comparación o gestión de plantillas faciales. La aplicación Android actualmente captura y previsualiza una fotografía; esa captura todavía no identifica al trabajador ni genera una plantilla facial. No almacenar datos biométricos reales hasta definir los controles de privacidad y seguridad.
 
 ### Marcaciones
 
@@ -41,12 +41,15 @@ La tabla está creada en el esquema, pero el código actual no implementa enrola
 | FechaHora | DATETIME2 | Obligatorio, por defecto GETDATE() |
 | Tipo | VARCHAR(10) | CHECK: ENTRADA o SALIDA |
 
-## Relaciones
+## Diagrama entidad-relación
+
+El modelo de datos real utiliza tres entidades: **Trabajadores**, **DatosFaciales** y **Marcaciones**. La base de datos `SistemaAsistencia` es el contenedor de estas tablas, no una entidad relacionada. No existe una entidad de huella digital.
 
 ```mermaid
 erDiagram
     TRABAJADORES ||--o| DATOS_FACIALES : "puede tener"
     TRABAJADORES ||--o{ MARCACIONES : "registra"
+
     TRABAJADORES {
         int IdTrabajador PK
         varchar CI UK
@@ -54,19 +57,28 @@ erDiagram
         varchar Apellidos
         bit Estado
     }
+
     DATOS_FACIALES {
         int IdDatoFacial PK
         int IdTrabajador FK,UK
-        varbinary PlantillaFacial
+        varbinary PlantillaFacial "reservada para futura plantilla"
         datetime2 FechaRegistro
     }
+
     MARCACIONES {
         int IdMarcacion PK
         int IdTrabajador FK
         datetime2 FechaHora
-        varchar Tipo
+        varchar Tipo "ENTRADA o SALIDA"
     }
 ```
+
+## Relaciones
+
+- Un trabajador puede tener cero o un registro de datos faciales. La restricción UNIQUE de `DatosFaciales.IdTrabajador` permite como máximo un registro por trabajador.
+- Un trabajador puede tener muchas marcaciones.
+- Cada marcación pertenece a un único trabajador.
+- Cada registro de datos faciales pertenece a un único trabajador.
 
 ## Reglas de integridad y negocio observadas
 
