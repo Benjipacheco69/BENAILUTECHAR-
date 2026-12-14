@@ -120,10 +120,18 @@ Consultar [QA & Acceptance Report](docs/QA_ACCEPTANCE_REPORT.md). Las imágenes 
 - [Documentación de la API anterior](docs/api/README.md)
 - [Equipo y roles](docs/equipo/integrantes-y-roles.md)
 
-## 10. Release
+## 10. Video de demostración comercial
+
+El equipo ha proporcionado el siguiente enlace para el entregable **06. Product Demo Video**:
+
+[Ver video de demostración en Google Drive](https://drive.google.com/file/d/1Xk1N-lQfd4xa6GSALbF4N54K2PgWfpOh/view?usp=drivesdk)
+
+**Verificación pendiente:** el contenido del archivo, su duración de 3 a 5 minutos y los permisos de visualización deben comprobarse desde una cuenta con acceso al Drive. El enlace se incorpora como referencia proporcionada por el equipo; no se afirma que su contenido haya sido revisado.
+
+## 11. Release
 
 La Release candidata anterior `v1.0.0-rc.1` corresponde a un estado previo y no debe presentarse como una versión estable de la aplicación v3. La versión final `v1.0.0` se debe publicar después de incorporar el proyecto actualizado, validar el APK que corresponda a v3, completar las pruebas de aceptación y resolver las limitaciones de seguridad/licencias.
 
-## 11. Seguridad
+## 12. Seguridad
 
 No publiques contraseñas, PIN, tokens, cadenas privadas, rostros de trabajadores ni exportaciones de asistencia sin autorización. Las plantillas faciales y los CSV contienen información sensible y deben compartirse únicamente con responsables autorizados. Consulta [SECURITY.md](SECURITY.md) para las reglas de reporte.
