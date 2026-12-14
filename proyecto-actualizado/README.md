@@ -1,9 +1,13 @@
-# Proyecto actualizado — BenailuTech v3
+# Proyecto actualizado — BenailuTech
 
-Esta carpeta está reservada para incorporar el paquete original **BenailuTech-v3.zip** recibido para la actualización del proyecto.
+Esta carpeta está destinada a conservar el paquete original **`BenailuTech.zip`** recibido del equipo.
 
-El paquete debe subirse sin extraer, editar, renombrar archivos internos ni volver a comprimirlo. La ruta prevista es:
+Ruta prevista del archivo:
 
-`proyecto-actualizado/BenailuTech-v3.zip`
+`proyecto-actualizado/BenailuTech.zip`
 
-La carpeta se mantiene separada del código anterior para conservar ambas versiones y evitar reemplazos accidentales. El archivo ZIP original aún debe cargarse en esta carpeta desde GitHub mediante **Add file → Upload files**.
+El ZIP debe incorporarse sin extraerlo, modificar su contenido ni volver a comprimirlo. Se conserva separado del prototipo anterior para evitar reemplazos accidentales.
+
+**Estado:** carpeta y ruta preparadas. El archivo binario todavía debe cargarse mediante GitHub → **Add file → Upload files**; el conector disponible en esta sesión permite crear y actualizar archivos de texto, pero no transferir directamente un ZIP binario de 15 MB al repositorio.
+
+El README principal y los documentos de QA/defensa describen la versión v3 revisada a partir de este paquete.
