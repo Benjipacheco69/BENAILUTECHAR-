@@ -1,149 +1,129 @@
-# Benailu Tech — Sistema de control de asistencia
+# BENAILUTECHAR — Sistema móvil de control de asistencia
 
-Benailu Tech es un proyecto académico para gestionar trabajadores y sus marcaciones de asistencia. El repositorio contiene una API ASP.NET Core en C#, una aplicación Android desarrollada con .NET MAUI y scripts de base de datos para SQL Server.
+BENAILUTECHAR es un proyecto académico de control de asistencia para trabajadores. La versión mejorada **BenailuTech v3** incorpora una aplicación Android con reconocimiento facial local, verificación mediante PIN de respaldo, registro de llegada/salida y un panel para consultar y exportar asistencias.
 
-> **Estado de esta versión:** la API permite administrar trabajadores y registrar/consultar marcaciones. La app Android permite solicitar permiso de cámara y capturar/previsualizar una fotografía. La app móvil todavía no envía marcaciones a la API y la captura no realiza reconocimiento facial. No se debe interpretar la fotografía como una identificación biométrica.
+> **Estado actual:** la revisión v3 se realizó sobre el paquete `BenailuTech-v3.zip` entregado por el equipo y las capturas de ejecución. La v3 utiliza SQLite local en el dispositivo. No debe confundirse con el prototipo anterior de API ASP.NET Core y SQL Server que permanece en `src/backend/`; en el paquete v3 revisado no se comprobó sincronización con esa API ni con SQL Server.
 
-## Objetivo
+## 1. Objetivo
 
-Reducir el registro manual de entradas y salidas, centralizar la información de asistencia y facilitar su consulta administrativa. La solución está planteada para evolucionar hacia la identificación del trabajador desde un dispositivo Android compartido.
+Facilitar el registro de asistencia mediante un teléfono Android, utilizando reconocimiento facial como método principal de verificación y un PIN como respaldo. El sistema permite consultar los registros y exportar un reporte CSV.
 
-## Funcionalidades y estado
+## 2. Funcionalidades identificadas en BenailuTech v3
 
-| Funcionalidad | Estado |
+| Funcionalidad | Estado de revisión |
 |---|---|
-| Registrar, listar, buscar, modificar y desactivar trabajadores | Implementada en la API |
-| Registrar ENTRADA/SALIDA con CI de prueba | Implementada en la API |
-| Validar alternancia de ENTRADA y SALIDA | Implementada en la API |
-| Consultar historial y filtrar marcaciones por fecha | Implementada en la API |
-| Reporte de conteos de entradas y salidas por periodo | Implementado en la API |
-| Capturar y previsualizar una fotografía desde Android | Implementada en la app |
-| Reconocimiento facial y enrolamiento biométrico | Pendiente |
-| Envío de marcaciones desde Android hacia la API | Pendiente |
-| Autenticación y autorización | Pendientes |
-| Cálculo de horas trabajadas, tardanzas y ausencias | Pendiente |
+| Pantalla de acceso por ID | Visible en captura |
+| Formulario de creación de cuenta | Visible en captura |
+| Registro facial a partir de tres fotografías | Implementación descrita en el paquete; falta evidencia de un enrolamiento completado |
+| Validación y rechazo de foto no válida | Diálogo de rechazo y opción de reintento observados |
+| Verificación facial | Indicador de servicio facial activo en pantalla; faltan pruebas completas de aceptación y rechazo |
+| PIN de respaldo | Implementación descrita en el paquete; falta evidencia del flujo ejecutado |
+| Llegada y salida | Controles e historial con llegada/salida visibles; falta repetir y verificar el ciclo completo |
+| Salida por emergencia y motivo | Registro identificado como emergencia visible en historial |
+| Consulta de historial | Filas de asistencia visibles en panel |
+| Actualización del rostro | Control visible en panel |
+| Exportación CSV | Archivo `asistencia_20261214_0300.csv` visible en hoja de compartir de Android |
+| Panel de administración | Control de exportación visible; faltan pruebas de permisos con distintas cuentas |
 
-El reporte actual cuenta marcaciones; no calcula horas trabajadas, tardanzas ni ausencias. La marcación por CI es un mecanismo de prueba y no verifica la identidad de una persona.
+## 3. Arquitectura de la versión v3
 
-## Tecnologías y requisitos
+La versión v3 revisada está centrada en una aplicación .NET MAUI para Android con procesamiento facial local mediante ONNX Runtime y persistencia SQLite en el propio dispositivo.
 
-- Windows 10/11 recomendado para el entorno de desarrollo descrito.
-- .NET SDK 10.0.
-- Visual Studio 2022/2026 con las cargas de trabajo **ASP.NET y desarrollo web** y **Desarrollo de interfaz de usuario de aplicaciones .NET multiplataforma (MAUI)**.
-- .NET MAUI workload para Android.
-- Android SDK y un emulador Android o dispositivo físico.
-- SQL Server (instancia local o remota) y SQL Server Management Studio (SSMS) o herramienta equivalente.
-- Git.
+Componentes identificados en el paquete:
 
-Proyectos:
-- API: `src/backend/SistemaAsistenciaAPI/SistemaAsistenciaAPI.csproj` (`net10.0`).
-- Android: `src/mobile/BenailuTech/BenailuTech.csproj` (`net10.0-android`).
-- Solución agregadora: `BenailuTech.slnx`.
+- **Interfaz MAUI:** pantallas de acceso, creación de cuenta y panel de asistencia.
+- **FaceService:** coordina la captura, el enrolamiento y la verificación facial.
+- **FaceCore:** concentra el procesamiento facial.
+- **Modelos ONNX:** detección SCRFD y extracción de características MobileFaceNet.
+- **ONNX Runtime:** ejecuta los modelos de inferencia.
+- **Db / SQLite:** persiste cuentas, plantillas faciales y registros de asistencia.
+- **PIN:** método alternativo de verificación cuando el rostro no puede utilizarse.
 
-## Instalación y ejecución
+Flujo general:
 
-### 1. Clonar el repositorio
+`Crear cuenta → capturar tres fotografías → generar plantilla → ingresar con ID → marcar llegada/salida → verificar rostro o PIN → guardar en SQLite → consultar historial/exportar CSV`
 
-En PowerShell o una terminal:
+## 4. Tecnologías
 
-```powershell
-git clone https://github.com/Benjipacheco69/BENAILUTECHAR-.git
-cd BENAILUTECHAR-
-```
+- C# y .NET MAUI.
+- Android.
+- ONNX Runtime.
+- Detección facial SCRFD.
+- MobileFaceNet para representación facial.
+- SQLite para almacenamiento local.
+- CSV para exportación de registros.
 
-### 2. Preparar SQL Server
+Los requisitos exactos de SDK, dispositivo y compilación deben comprobarse con el contenido del paquete v3 y el entorno de desarrollo utilizado por el equipo.
 
-1. Inicia tu instancia de SQL Server.
-2. Abre `src/database/01_crear_base_datos.sql` en SSMS.
-3. Revisa el script y ejecútalo para crear la base `SistemaAsistencia` y sus tablas.
-4. Si no deseas utilizar los datos de ejemplo, revisa y ajusta esa sección antes de ejecutar el script.
-
-### 3. Configurar la conexión de la API
-
-La API lee la cadena `ConnectionStrings:ConexionSQL`. Configúrala en el entorno local, sin guardar contraseñas en Git. Una opción es User Secrets:
-
-```powershell
-cd src/backend/SistemaAsistenciaAPI
-dotnet user-secrets init
-dotnet user-secrets set "ConnectionStrings:ConexionSQL" "Server=localhost;Database=SistemaAsistencia;Trusted_Connection=True;TrustServerCertificate=True;"
-```
-
-Ajusta `Server`, autenticación y opciones de conexión según tu instancia de SQL Server. Si usas autenticación SQL, utiliza un secreto local y no publiques el usuario ni la contraseña.
-
-### 4. Restaurar, compilar y ejecutar la API
-
-Desde la carpeta raíz del repositorio:
-
-```powershell
-dotnet restore src/backend/SistemaAsistenciaAPI/SistemaAsistenciaAPI.csproj
-dotnet build src/backend/SistemaAsistenciaAPI/SistemaAsistenciaAPI.csproj --configuration Release
-dotnet run --project src/backend/SistemaAsistenciaAPI/SistemaAsistenciaAPI.csproj
-```
-
-El perfil local configurado utiliza:
-- HTTPS: `https://localhost:7049`
-- HTTP: `http://localhost:5241`
-
-Comprueba la conexión a la base de datos en `/api/conexion`. En entorno Development también está disponible el documento OpenAPI en `/openapi/v1.json`. Los ejemplos de solicitudes están en `src/backend/SistemaAsistenciaAPI/SistemaAsistenciaAPI.http`.
-
-### 5. Compilar y ejecutar la aplicación Android
-
-Instala Android SDK y el workload MAUI. Desde la raíz del repositorio:
-
-```powershell
-dotnet workload install maui-android
-dotnet restore src/mobile/BenailuTech/BenailuTech.csproj
-dotnet build src/mobile/BenailuTech/BenailuTech.csproj -f net10.0-android
-```
-
-Abre `BenailuTech.slnx` en Visual Studio, selecciona el proyecto `BenailuTech` como proyecto de inicio y elige un emulador o dispositivo Android. Ejecuta la aplicación, concede el permiso de cámara y utiliza **Capturar rostro** para tomar una fotografía o **Repetir captura** para limpiar la vista previa.
-
-**Limitación:** la app actual solo captura y muestra la fotografía. No reconoce a la persona, no guarda una plantilla biométrica y no registra una marcación en el servidor.
-
-### 6. Ejecutar la solución desde Visual Studio
-
-1. Abre `BenailuTech.slnx`.
-2. Espera la restauración de paquetes NuGet.
-3. Selecciona el proyecto que deseas ejecutar (`SistemaAsistenciaAPI` para el backend o `BenailuTech` para Android).
-4. Configura la cadena de conexión antes de iniciar la API.
-5. Para Android, inicia un emulador o conecta un dispositivo con depuración USB habilitada.
-
-## Estructura del repositorio
+## 5. Estructura del repositorio
 
 ```text
 .
-├── BenailuTech.slnx
 ├── README.md
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md
 ├── SECURITY.md
-├── docs/                         # Requisitos, arquitectura, planificación y manuales
+├── docs/
+│   ├── arquitectura/
+│   ├── api/
+│   ├── diagramas/
+│   ├── manuales/
+│   │   ├── instalacion-y-ejecucion.md
+│   │   └── MANUAL_USUARIO_V3.md
+│   ├── presentacion/
+│   │   └── PRESENTACION_DEFENSA.md
+│   ├── proyecto/
+│   └── QA_ACCEPTANCE_REPORT.md
+├── proyecto-actualizado/
+│   └── README.md
 ├── src/
-│   ├── backend/SistemaAsistenciaAPI/
-│   ├── mobile/BenailuTech/
-│   └── database/                 # Script de creación de la base de datos
-├── tests/                        # Estructura reservada para pruebas
-└── .github/workflows/             # Compilación automática del backend
+│   ├── backend/       # Prototipo anterior ASP.NET Core
+│   ├── database/      # Script anterior SQL Server
+│   └── mobile/        # Prototipo MAUI anterior
+└── tests/
 ```
 
-## Pruebas y calidad
+**Paquete v3:** el ZIP recibido debe conservarse sin editar y agregarse como `proyecto-actualizado/BenailuTech-v3.zip`. En esta actualización se documentó el destino, pero el binario ZIP todavía debe cargarse en GitHub; no se declara incorporado mientras no aparezca en esa ruta.
 
-El workflow de GitHub Actions compila el backend para los cambios de la API. Los ejemplos HTTP permiten realizar comprobaciones funcionales manuales. Las carpetas de pruebas están preparadas, pero actualmente no hay una suite automatizada de pruebas unitarias, integración o extremo a extremo.
+## 6. Instalación y ejecución
 
-Antes de considerar el sistema listo para producción, deben implementarse y verificarse autenticación y autorización, protección de datos personales y biométricos, auditoría, manejo seguro de errores y pruebas automatizadas.
+El procedimiento reproducible de instalación, configuración y ejecución debe seguir el paquete v3 y sus archivos de proyecto. Consultar el [manual de usuario v3](docs/manuales/MANUAL_USUARIO_V3.md) para el uso funcional de la aplicación.
 
-## Documentación
+El prototipo anterior tiene guías separadas para su API SQL Server. Esas instrucciones no deben aplicarse a la base SQLite local de v3.
 
-- [Visión y alcance](docs/vision-y-alcance.md)
-- [Requisitos](docs/requisitos.md)
-- [Arquitectura](docs/arquitectura.md)
-- [Modelo de datos](docs/modelo-de-datos.md)
-- [Planificación](docs/planificacion/planificacion.md)
-- [Cronograma Gantt](docs/proyecto/GANTT.md)
-- [Manual de instalación y ejecución](docs/manuales/instalacion-y-ejecucion.md)
-- [Documentación de la API](docs/api/README.md)
+## 7. QA y evidencias
+
+Se incorporó un informe preliminar basado en cinco capturas proporcionadas por el equipo. Las capturas muestran la pantalla inicial, el formulario de cuenta, rechazo de foto no válida, panel/historial y hoja de compartir con un archivo CSV.
+
+**Dictamen actual:** aceptación parcial. Las capturas demuestran la presentación de esos estados, pero no sustituyen pruebas completas de enrolamiento, reconocimiento correcto/incorrecto, PIN, persistencia, permisos o restauración.
+
+Consultar [QA & Acceptance Report](docs/QA_ACCEPTANCE_REPORT.md). Las imágenes originales todavía deben copiarse a `docs/evidencias/qa/` para que queden versionadas y visibles para los evaluadores.
+
+## 8. Limitaciones y riesgos conocidos
+
+- No se observó detección de vivacidad; existe riesgo de suplantación con una fotografía o pantalla.
+- El panel se abre con ID; es necesario fortalecer la autenticación y proteger las operaciones administrativas.
+- SQLite es local al dispositivo; no hay sincronización central demostrada con un servidor.
+- El umbral facial debe calibrarse con personas autorizadas y el dispositivo final.
+- Debe probarse la persistencia y definirse un mecanismo de respaldo/restauración de la base local.
+- El paquete indica restricciones no comerciales para los modelos InsightFace incluidos. Debe resolverse la licencia antes de uso comercial.
+- El sistema no debe considerarse listo para producción hasta cerrar los riesgos y completar QA.
+
+## 9. Documentación
+
+- [Manual de usuario v3](docs/manuales/MANUAL_USUARIO_V3.md)
+- [Guion de presentación y defensa técnica](docs/presentacion/PRESENTACION_DEFENSA.md)
+- [QA & Acceptance Report](docs/QA_ACCEPTANCE_REPORT.md)
+- [Arquitectura anterior](docs/arquitectura/README.md)
+- [Modelo de datos anterior SQL Server](docs/modelo-de-datos.md)
+- [Manual anterior de instalación y ejecución](docs/manuales/instalacion-y-ejecucion.md)
+- [Documentación de la API anterior](docs/api/README.md)
 - [Equipo y roles](docs/equipo/integrantes-y-roles.md)
 
-## Seguridad
+## 10. Release
 
-No utilices esta versión con datos personales o biométricos reales hasta implementar los controles de seguridad pendientes. Para reportar una vulnerabilidad, sigue las indicaciones de [SECURITY.md](SECURITY.md).
+La Release candidata anterior `v1.0.0-rc.1` corresponde a un estado previo y no debe presentarse como una versión estable de la aplicación v3. La versión final `v1.0.0` se debe publicar después de incorporar el proyecto actualizado, validar el APK que corresponda a v3, completar las pruebas de aceptación y resolver las limitaciones de seguridad/licencias.
+
+## 11. Seguridad
+
+No publiques contraseñas, PIN, tokens, cadenas privadas, rostros de trabajadores ni exportaciones de asistencia sin autorización. Las plantillas faciales y los CSV contienen información sensible y deben compartirse únicamente con responsables autorizados. Consulta [SECURITY.md](SECURITY.md) para las reglas de reporte.
